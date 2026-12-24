@@ -109,6 +109,10 @@ html:has(dialog[open], .winner-overlay:not([hidden])) { overflow: hidden; }
 #standings li:first-child { color: #926208; font-weight: 600; }
 .winner-modal { width: min(100%, 430px); padding: 47px 34px 35px; border-radius: 20px; background: var(--white); box-shadow: 0 24px 70px rgba(32, 32, 29, .2); text-align: center; animation: pop-in .28s ease-out; }
 .wake-control { margin: 16px auto 0; text-align: center; color: #68655f; font-size: 13px; }
+.privacy, #update-note { max-width: 50ch; margin: 0 auto; line-height: 1.5; }
+.privacy summary { cursor: pointer; padding: 10px; }
+#clear-data { color: #982d16; }
+#storage-warning, #update-note { padding: 12px; color: #714904; background: #fff7ce; border-radius: 10px; }
 #wake-button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: inherit; border: 0; background: transparent; }
 #wake-button[aria-pressed="true"] svg { color: #b87a0d; fill: #ffe294; }
 #wake-note { max-width: 42ch; margin: 0 auto; line-height: 1.5; }

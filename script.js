@@ -1,15 +1,59 @@
 const STORAGE_KEY = "flip7-scoreboard";
+const WAKE_KEY = "flip7-keep-awake";
+const storageWarning = document.querySelector("#storage-warning");
 const GOAL = 200;
-const defaultState = {
-  round: 1,
-  players: [
-    { name: "Player 1", total: 0, history: [] },
-    { name: "Player 2", total: 0, history: [] },
-    { name: "Player 3", total: 0, history: [] },
-  ],
-};
+const MAX_CELLS = 50000;
+const validPoints = value => Number.isSafeInteger(value) && value >= 0 && value <= GOAL;
 
-let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState;
+function freshGame() {
+  return { round: 1, players: [1, 2, 3].map(n => ({ name: `Player ${n}`, total: 0, history: [] })) };
+}
+
+function warnStorage(message) {
+  storageWarning.textContent = message;
+  storageWarning.hidden = !message;
+}
+
+function readSetting(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    warnStorage("Browser storage is unavailable. Changes may be lost when you close the app.");
+    return null;
+  }
+}
+
+function loadGame() {
+  const raw = readSetting(STORAGE_KEY);
+  if (raw === null) return freshGame();
+  try {
+    const { round, players } = JSON.parse(raw);
+    if (!Number.isSafeInteger(round) || round < 1 || !Array.isArray(players) ||
+        !players.length || players.length > 200 || players.length * round > MAX_CELLS) {
+      throw new Error("Invalid game size");
+    }
+    for (const player of players) {
+      const { name, total, history, photo } = player;
+      if (typeof name !== "string" || !name.trim() || name.length > 18 ||
+          !Number.isSafeInteger(total) || total < 0 || total > GOAL * round || !Array.isArray(history) ||
+          history.length >= round || !history.every(n => n === null || validPoints(n)) ||
+          history.reduce((sum, n) => sum + (n ?? 0), 0) > total) {
+        throw new Error("Invalid player data");
+      }
+      if (photo !== undefined && (typeof photo !== "string" || photo.length > 150000 ||
+          !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(photo))) {
+        delete player.photo;
+        warnStorage("A saved photo was invalid. You can replace it by tapping the camera.");
+      }
+    }
+    return { round, players };
+  } catch {
+    warnStorage("Couldn’t read the saved game. Saving a new game will replace it.");
+    return freshGame();
+  }
+}
+
+let state = loadGame();
 const list = document.querySelector("#player-list");
 const playerCount = document.querySelector("#player-count");
 const roundLabel = document.querySelector("#round-label");
@@ -29,7 +73,14 @@ const removePhoto = document.querySelector("#remove-photo");
 let photoTarget;
 
 function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    warnStorage("");
+    return true;
+  } catch {
+    warnStorage("Changes are only in memory. Free browser storage before closing or reloading.");
+    return false;
+  }
 }
 
 function leaderClass(player) {
@@ -82,9 +133,7 @@ function updatePhoto(photo) {
   const { player, button } = photoTarget;
   const previous = player.photo;
   player.photo = photo;
-  try {
-    save();
-  } catch {
+  if (!save()) {
     player.photo = previous;
     photoMessage.textContent = "Couldn’t save the photo. Check available browser storage.";
     return;
@@ -97,6 +146,10 @@ async function loadPhoto(event) {
   const file = event.target.files[0];
   if (!file) return;
   event.target.value = "";
+  if (!/^image\/(jpeg|png|webp|heic|heif|avif)$/i.test(file.type) || !file.size || file.size > 15 * 1024 * 1024) {
+    photoMessage.textContent = "Choose a JPEG, PNG, WebP, HEIC, HEIF or AVIF image up to 15 MB.";
+    return;
+  }
   const target = photoTarget;
   const image = new Image();
   image.src = URL.createObjectURL(file);
@@ -105,6 +158,10 @@ async function loadPhoto(event) {
     await image.decode();
     if (target !== photoTarget || !photoDialog.open) return;
     const { naturalWidth: w, naturalHeight: h } = image;
+    if (!w || !h || w * h > 50000000) {
+      photoMessage.textContent = "Choose a photo of 50 megapixels or less.";
+      return;
+    }
     const size = Math.min(w, h);
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 192;
@@ -197,6 +254,9 @@ document.querySelector("#add-player-form").addEventListener("submit", (event) =>
   const input = document.querySelector("#player-name");
   const name = input.value.trim();
   if (!name) return input.focus();
+  if (state.players.length >= 200 || (state.players.length + 1) * state.round > MAX_CELLS) {
+    return showToast("This game has reached the player limit");
+  }
   state.players.push({ name, total: 0, history: Array(Math.max(0, state.round - 1)).fill(null) });
   input.value = "";
   save(); render(); showToast(`${name} joined the game`);
@@ -204,16 +264,21 @@ document.querySelector("#add-player-form").addEventListener("submit", (event) =>
 
 document.querySelector("#next-round-button").addEventListener("click", () => {
   const inputs = [...document.querySelectorAll(".round-input")];
+  if ((state.round + 1) * inputs.length > MAX_CELLS) return showToast("Round history is full");
+  for (const input of inputs) {
+    if (!input.reportValidity()) return;
+  }
   inputs.forEach((input, index) => {
     const points = Math.max(0, Number(input.value) || 0);
     state.players[index].history.push(points);
     state.players[index].total += points;
   });
   state.round += 1;
-  save(); render();
+  const saved = save();
+  render();
   if (state.players[0].total >= GOAL) {
     showWinner();
-  } else {
+  } else if (saved) {
     showToast(`Round ${state.round - 1} saved`);
   }
 });
@@ -334,7 +399,7 @@ document.querySelector("#new-game-button").addEventListener("click", startNewGam
 const wakeButton = document.querySelector("#wake-button");
 const wakeLabel = document.querySelector("#wake-label");
 const wakeNote = document.querySelector("#wake-note");
-let keepAwake = localStorage.getItem("flip7-keep-awake") !== "off";
+let keepAwake = readSetting(WAKE_KEY) !== "off";
 let wakeLock = null;
 let requestingWake = false;
 
@@ -370,7 +435,11 @@ async function requestWake() {
 if (navigator.wakeLock) {
   wakeButton.onclick = async () => {
     keepAwake = !wakeLock;
-    localStorage.setItem("flip7-keep-awake", keepAwake ? "on" : "off");
+    try {
+      localStorage.setItem(WAKE_KEY, keepAwake ? "on" : "off");
+    } catch {
+      showToast("Screen preference couldn’t be saved");
+    }
     if (wakeLock) await wakeLock.release();
     else requestWake();
   };
@@ -389,10 +458,41 @@ if (navigator.wakeLock) {
   };
 }
 
+document.querySelector("#clear-data").addEventListener("click", () => {
+  if (!confirm("Permanently clear all Flip 7 players, photos, scores, history and preferences in this browser?")) return;
+  try {
+    localStorage.removeItem(WAKE_KEY);
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    warnStorage("Couldn’t clear storage. Check this browser’s site data settings.");
+    return;
+  }
+  location.reload();
+});
+
+window.addEventListener("storage", event => {
+  if (event.key === STORAGE_KEY && event.newValue === null) location.reload();
+});
+
 render();
 
 if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
-  navigator.serviceWorker.register("./sw.js").catch(error => {
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(registration => {
+    const notice = document.querySelector("#update-note");
+    function watchInstall() {
+      const worker = registration.installing;
+      if (!worker) return;
+      worker.addEventListener("statechange", () => {
+        if (worker.state === "installed" && navigator.serviceWorker.controller) notice.hidden = false;
+      });
+    }
+    if (registration.waiting) notice.hidden = false;
+    watchInstall();
+    registration.addEventListener("updatefound", watchInstall);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && navigator.onLine) registration.update().catch(() => {});
+    });
+  }).catch(error => {
     console.warn("Offline installation failed:", error);
   });
 }

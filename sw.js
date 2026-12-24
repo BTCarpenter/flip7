@@ -1,5 +1,5 @@
 const prefix = "flip7-scoreboard-";
-const version = prefix + "v1";
+const version = prefix + "v2";
 const assets = [
   "./", "./index.html", "./styles.css", "./script.js", "./manifest.webmanifest",
   "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png",

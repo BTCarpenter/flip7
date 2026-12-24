@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+    <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f2eb" />
     <title>Flip 7 — Scoreboard</title>
@@ -25,6 +27,7 @@
         </button>
       </header>
 
+      <p id="storage-warning" role="alert" hidden></p>
       <section class="scoreboard-card" aria-label="Scoreboard">
         <div class="board-heading">
           <div class="heading-label">Players <span id="player-count">3</span></div>
@@ -50,6 +53,13 @@
           <span id="wake-label">Keep screen awake</span>
         </button>
         <p id="wake-note" role="status" hidden></p>
+        <p id="update-note" role="status" hidden>Update ready. After saving your round, close all Flip 7 windows and reopen the app.</p>
+        <details class="privacy">
+          <summary>Privacy &amp; data</summary>
+          <p>Flip 7 stores names, scores, round history, compressed photos and your screen preference in this browser. The app doesn’t upload them. Starting a new game keeps names and photos.</p>
+          <p>Anyone using this browser profile can view the game. Storage is shared with other pages on the same web origin. Clear your data after playing on a shared device.</p>
+          <button type="button" id="clear-data" class="button button-ghost">Clear all Flip 7 data</button>
+        </details>
       </div>
     </main>
     <div class="winner-overlay" id="winner-overlay" role="dialog" aria-modal="true" aria-labelledby="winner-title" hidden>
