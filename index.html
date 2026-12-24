@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f2eb" />
+    <title>Flip 7 — Scoreboard</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-title" content="Flip 7" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><span>7</span></div>
+          <h1>Flip 7 <span>scoreboard</span></h1>
+        </div>
+        <button class="game-status" id="history-button" type="button" aria-haspopup="dialog" aria-controls="history-dialog">
+          Round <strong id="round-label">1</strong>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg>
+        </button>
+      </header>
+
+      <section class="scoreboard-card" aria-label="Scoreboard">
+        <div class="board-heading">
+          <div class="heading-label">Players <span id="player-count">3</span></div>
+          <div class="heading-label">Total points</div>
+        </div>
+        <div id="player-list"></div>
+        <form class="add-player" id="add-player-form">
+          <input id="player-name" type="text" maxlength="18" placeholder="Add a player..." aria-label="New player name" enterkeyhint="done" />
+        </form>
+      </section>
+
+      <section class="controls">
+        <div class="action-row">
+          <button class="button button-ghost new-game-inline" id="new-game-button" type="button">↻ Start a new game</button>
+          <button class="button button-ghost" id="undo-button" type="button">Undo last round</button>
+          <button class="button button-dark" id="next-round-button" type="button">Save round <span>→</span></button>
+        </div>
+      </section>
+
+      <div class="wake-control">
+        <button id="wake-button" type="button" aria-pressed="false" aria-label="Keep screen awake">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          <span id="wake-label">Keep screen awake</span>
+        </button>
+        <p id="wake-note" role="status" hidden></p>
+      </div>
+    </main>
+    <div class="winner-overlay" id="winner-overlay" role="dialog" aria-modal="true" aria-labelledby="winner-title" hidden>
+      <div class="winner-modal">
+        <div id="winner-portrait" aria-hidden="true"></div>
+        <p class="eyebrow accent">Game over</p>
+        <h2 id="winner-title"><span id="winner-name"></span><br /><em id="winner-result">wins!</em></h2>
+        <p class="winner-score"><strong id="winner-score"></strong> points <span id="winner-margin"></span></p>
+        <h3 class="eyebrow">Final standings</h3>
+        <ol id="standings"></ol>
+        <div class="winner-actions">
+          <button class="button button-dark" id="winner-new-game" type="button">Play again <span>→</span></button>
+          <button class="button button-ghost" id="winner-history-button" type="button">View round history</button>
+        </div>
+      </div>
+    </div>
+    <dialog id="photo-dialog" aria-labelledby="photo-title">
+      <div class="photo-options">
+        <h2 id="photo-title"></h2>
+        <button type="button" class="button button-dark" id="take-photo">Take photo</button>
+        <input type="file" id="camera" accept="image/*" capture="user" hidden />
+        <button type="button" class="button button-ghost" id="choose-photo">Choose from library</button>
+        <input type="file" id="library" accept="image/*" hidden />
+        <button type="button" class="button button-ghost" id="remove-photo">Remove photo</button>
+        <button type="button" class="button button-ghost" id="cancel-photo">Cancel</button>
+        <small role="status" id="photo-message"></small>
+      </div>
+    </dialog>
+    <dialog class="history-dialog" id="history-dialog" aria-labelledby="history-title">
+      <div class="history-modal">
+        <header class="history-header">
+          <div>
+            <h2 id="history-title">Round history</h2>
+            <p class="history-summary" id="history-summary"></p>
+          </div>
+          <button class="history-close" id="history-close" type="button" aria-label="Close round history">×</button>
+        </header>
+        <div class="history-table-wrapper" id="history-table-wrapper">
+          <table class="history-table">
+            <thead id="history-head"></thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+        <div class="history-empty" id="history-empty" hidden>
+          <strong>No rounds played yet</strong>
+          <span>Saved rounds will appear here.</span>
+        </div>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="script.js"></script>
+  </body>
+</html>
