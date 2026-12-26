@@ -98,6 +98,8 @@ function render() {
     <div class="player-row ${leaderClass(player)}" data-index="${index}">
       <div class="player-name">
         <button class="avatar" type="button" aria-haspopup="dialog" aria-label="Photo for ${escapeHtml(player.name)}">${avatarContent(player)}</button>
+        ${state.round > 1 && player.history.at(-1) === 0
+          ? '<span class="bust-stamp" title="0 points last round">Bust</span>' : ""}
         <input class="name-input" type="text" maxlength="18" value="${escapeHtml(player.name)}" aria-label="Player name for ${escapeHtml(player.name)}" />
       </div>
       <div class="score-column">
