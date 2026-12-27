@@ -75,7 +75,23 @@ h2 em { color: var(--orange); font-style: normal; }
 .player-row.gold-leader { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(105deg, #fffdf2 0%, #fff2ae 38%, #f5ca52 72%, #ffe99b 100%); box-shadow: inset 5px 0 0 #d9a52d; }
 .player-row.gold-leader::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, transparent 18%, rgba(255, 255, 255, .72) 43%, transparent 58%); pointer-events: none; }
 .gold-leader .total { color: #9c690c; }
-.score-column { display: flex; align-items: center; gap: 12px; }
+.score-column { position: relative; display: flex; align-items: center; gap: 12px; }
+.round-gain { position: absolute; inset: 0 auto 0 0; width: 88px; display: grid; place-items: center; background: #e1f4df; color: #176435; border-radius: 8px; font: 500 20px "DM Mono", monospace; pointer-events: none; }
+.round-input:focus ~ .round-gain { visibility: hidden; }
+.player-row:not(.leader, .gold-leader) { background: var(--white); }
+.total { transform-origin: 70% center; }
+@media (prefers-reduced-motion: no-preference) {
+  .rising { animation: rise-shadow .52s .35s backwards; }
+  .new-leader .avatar { animation: lead-ring .65s .48s ease-out; }
+}
+@keyframes rise-shadow {
+  0%, 100% { z-index: 2; box-shadow: 0 0 0 transparent; }
+  45% { z-index: 2; box-shadow: 0 8px 24px #4e350f30; }
+}
+@keyframes lead-ring {
+  from { box-shadow: 0 0 0 0 #eaa515; }
+  to { box-shadow: 0 0 0 17px #eaa51500; }
+}
 .total { min-width: 72px; color: var(--ink); font: 500 32px "DM Mono", monospace; text-align: right; letter-spacing: -.07em; }
 .round-input { width: 88px; height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: 500 16px "DM Mono", monospace; text-align: center; outline: none; touch-action: manipulation; }
 .round-input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(232, 94, 53, .12); }
@@ -187,7 +203,7 @@ dialog::backdrop { background: rgba(32, 32, 29, .45); backdrop-filter: blur(7px)
   .player-name { font-size: 16px; gap: 6px; }
   .score-column { gap: 2px; }
   .total { min-width: 51px; font-size: 25px; }
-  .round-input { width: 72px; }
+  .round-input, .round-gain { width: 72px; }
   .controls { align-items: stretch; flex-direction: column; gap: 18px; padding-left: 0; padding-right: 0; }
   .action-row { gap: 5px; }
   .action-row .button { flex: 1; padding: 7px 4px; font-size: 12px; }
@@ -209,4 +225,7 @@ dialog::backdrop { background: rgba(32, 32, 29, .45); backdrop-filter: blur(7px)
   h1 { font-size: 16px; }
   .game-status { padding: 8px; }
   .player-row { padding-inline: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winner-modal, .history-dialog { animation: none; }
 }
