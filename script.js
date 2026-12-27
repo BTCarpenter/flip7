@@ -285,13 +285,13 @@ function animateRound(previous) {
     const player = state.players[i];
     const before = previous.get(player);
     const points = player.total - before.total;
-    const delay = Math.min(i, 5) * 45;
+    const delay = Math.min(before.rank, 5) * 85;
     const dy = offsets[i];
     if (dy) {
       row.animate([
         { transform: `translateY(${dy}px)` },
         { transform: "translateY(0)" }
-      ], { delay: 350, duration: 520, fill: "backwards", easing: "cubic-bezier(.2,.85,.25,1)" });
+      ], { delay: 850, duration: 850, fill: "backwards", easing: "cubic-bezier(.45,0,.15,1)" });
       if (dy > 0) row.classList.add("rising");
     }
     if (!before.leading && player.total > 0 && player.total === state.players[0].total) {
@@ -302,7 +302,7 @@ function animateRound(previous) {
         { transform: "translateX(-50%) rotate(-24deg) scale(2.4)", opacity: 0 },
         { transform: "translateX(-50%) rotate(-7deg) scale(.84)", opacity: 1, offset: .56 },
         { transform: "translateX(-50%) rotate(-9deg) scale(1)" }
-      ], { duration: 320, delay, fill: "backwards" });
+      ], { duration: 480, delay, fill: "backwards" });
       return;
     }
     const total = row.querySelector(".total");
@@ -318,12 +318,12 @@ function animateRound(previous) {
       { opacity: 1, transform: "scale(1.08)", offset: .2 },
       { opacity: 1, transform: "scale(1)", offset: .65 },
       { opacity: 0, transform: "translateY(-19px) scale(.9)" }
-    ], { duration: 680, delay, fill: "backwards" }).onfinish = () => gain.remove();
+    ], { duration: 1250, delay, fill: "backwards" }).onfinish = () => gain.remove();
     total.animate([
       { transform: "scale(1)" },
       { transform: "scale(1.18)", color: "#258049", offset: .62 },
       { transform: "scale(1)" }
-    ], { duration: 680, delay });
+    ], { duration: 1250, delay });
   });
 
   const start = performance.now();
@@ -331,8 +331,8 @@ function animateRound(previous) {
     if (!rows[0].isConnected) return;
     let counting = false;
     for (const { total, from, points, delay } of counters) {
-      const progress = Math.min(1, Math.max(0, (now - start - delay) / 520));
-      total.textContent = from + Math.round(points * (1 - (1 - progress) ** 3));
+      const progress = Math.min(1, Math.max(0, (now - start - delay) / 1050));
+      total.textContent = from + Math.round(points * (1 - (1 - progress) ** 1.5));
       if (progress < 1) counting = true;
     }
     if (counting) requestAnimationFrame(tick);
@@ -351,6 +351,7 @@ document.querySelector("#next-round-button").addEventListener("click", () => {
     const player = state.players[index];
     const row = input.closest(".player-row");
     previous.set(player, {
+      rank: index,
       top: row.getBoundingClientRect().top,
       total: player.total,
       leading: row.matches(".leader, .gold-leader")
@@ -366,7 +367,7 @@ document.querySelector("#next-round-button").addEventListener("click", () => {
   if (state.players[0].total >= GOAL) {
     if (reducedMotion.matches) return showWinner();
     document.querySelector("main").inert = true;
-    setTimeout(showWinner, 1000);
+    setTimeout(showWinner, 2200);
   } else if (saved) {
     showToast(`Round ${state.round - 1} saved`);
   }
