@@ -271,7 +271,7 @@ list.addEventListener("input", ({ target }) => {
   target.getAnimations().forEach(animation => animation.cancel());
   target.animate([
     { transform: "scale(1)" },
-    { transform: "scale(1.07)", backgroundColor: target.valueAsNumber ? "#fff0bf" : "#ffe1db" },
+    { transform: "scale(1.07)", backgroundColor: target.valueAsNumber ? "var(--score-pop)" : "var(--bust-pop)" },
     { transform: "scale(1)" }
   ], { duration: 230, easing: "ease-out" });
 });
@@ -321,7 +321,7 @@ function animateRound(previous) {
     ], { duration: 1250, delay, fill: "backwards" }).onfinish = () => gain.remove();
     total.animate([
       { transform: "scale(1)" },
-      { transform: "scale(1.18)", color: "#258049", offset: .62 },
+      { transform: "scale(1.18)", color: "var(--score-rise)", offset: .62 },
       { transform: "scale(1)" }
     ], { duration: 1250, delay });
   });
@@ -552,6 +552,7 @@ document.querySelector("#clear-data").addEventListener("click", () => {
   if (!confirm("Permanently clear all Flip 7 players, photos, scores, history and preferences in this browser?")) return;
   try {
     localStorage.removeItem(WAKE_KEY);
+    localStorage.removeItem(THEME_KEY);
     localStorage.removeItem(STORAGE_KEY);
   } catch {
     warnStorage("Couldn’t clear storage. Check this browser’s site data settings.");

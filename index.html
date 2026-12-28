@@ -6,6 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f2eb" />
+    <script src="./theme.js"></script>
     <title>Flip 7 — Scoreboard</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icons/icon-180.png" />
@@ -21,6 +22,10 @@
           <div class="brand-mark" aria-hidden="true"><span>7</span></div>
           <h1>Flip 7 <span>scoreboard</span></h1>
         </div>
+        <button class="game-status" id="theme-button" type="button" aria-label="Dark mode" aria-pressed="false" title="Dark mode">
+          <svg class="moon" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+          <svg class="sun" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
         <button class="game-status" id="history-button" type="button" aria-haspopup="dialog" aria-controls="history-dialog">
           Round <strong id="round-label">1</strong>
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg>
@@ -56,7 +61,7 @@
         <p id="update-note" role="status" hidden>Update ready. After saving your round, close all Flip 7 windows and reopen the app.</p>
         <details class="privacy">
           <summary>Privacy &amp; data</summary>
-          <p>Flip 7 stores names, scores, round history, compressed photos and your screen preference in this browser. The app doesn’t upload them. Starting a new game keeps names and photos.</p>
+          <p>Flip 7 stores names, scores, round history, compressed photos and your display preferences in this browser. The app doesn’t upload them. Starting a new game keeps names and photos.</p>
           <p>Anyone using this browser profile can view the game. Storage is shared with other pages on the same web origin. Clear your data after playing on a shared device.</p>
           <button type="button" id="clear-data" class="button button-ghost">Clear all Flip 7 data</button>
         </details>

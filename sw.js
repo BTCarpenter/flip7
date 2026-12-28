@@ -1,7 +1,7 @@
 const prefix = "flip7-scoreboard-";
-const version = prefix + "v5";
+const version = prefix + "v6";
 const assets = [
-  "./", "./index.html", "./styles.css", "./script.js", "./manifest.webmanifest",
+  "./", "./index.html", "./styles.css", "./theme.js", "./script.js", "./manifest.webmanifest",
   "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png",
   "./fonts/outfit.ttf", "./fonts/dm-mono.ttf", "./fonts/dm-mono-medium.ttf"
 ].map(path => new URL(path, self.registration.scope).href);
